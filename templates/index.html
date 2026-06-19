@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏圈热点排行</title>
+    <style>
+        /* ===== Reset & Base ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e94560;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header h1 .fire { color: #e94560; }
+        .header-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 13px;
+            color: #aaa;
+            flex-wrap: wrap;
+        }
+        .header-info .status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            display: inline-block;
+        }
+        .status-dot.online { background: #4caf50; box-shadow: 0 0 8px #4caf50; }
+        .status-dot.crawling { background: #ff9800; animation: pulse 1s infinite; }
+        .status-dot.offline { background: #f44336; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .btn-refresh {
+            background: #e94560;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-refresh:hover { background: #d63851; transform: translateY(-1px); }
+        .btn-refresh:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-refresh .spin {
+            display: inline-block;
+            animation: rotate 1s linear infinite;
+        }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* ===== Controls Bar ===== */
+        .controls {
+            padding: 15px 30px;
+            background: #1a1a2e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid #2a2a4a;
+        }
+        .controls .left { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .controls label { font-size: 13px; color: #aaa; }
+        .controls select, .controls input {
+            background: #2a2a4a;
+            color: #e0e0e0;
+            border: 1px solid #3a3a5a;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .controls select:focus, .controls input:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+        .controls .stats {
+            font-size: 13px;
+            color: #888;
+        }
+        .controls .stats strong { color: #e94560; }
+
+        /* ===== Article Table ===== */
+        .container { padding: 20px 30px; }
+
+        .article-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .article-table thead th {
+            background: #1a1a2e;
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            color: #888;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #2a2a4a;
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .article-table thead th:hover { color: #e94560; }
+        .article-table thead th .sort-icon { margin-left: 4px; font-size: 10px; }
+        .article-table thead th.sorted { color: #e94560; }
+
+        .article-table tbody tr {
+            transition: background 0.2s;
+            border-bottom: 1px solid #1e1e3a;
+        }
+        .article-table tbody tr:hover { background: #1a1a3e; }
+        .article-table tbody td {
+            padding: 14px 10px;
+            vertical-align: middle;
+        }
+
+        /* Rank column */
+        .rank-cell { text-align: center; width: 50px; }
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .rank-1 { background: linear-gradient(135deg, #ffd700, #ffaa00); color: #1a1a2e; }
+        .rank-2 { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: #1a1a2e; }
+        .rank-3 { background: linear-gradient(135deg, #cd7f32, #b8860b); color: #fff; }
+        .rank-default { background: #2a2a4a; color: #888; }
+
+        /* Title & Account */
+        .title-cell { max-width: 400px; }
+        .title-text {
+            color: #e0e0e0;
+            text-decoration: none;
+            font-weight: 500;
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .title-text:hover { color: #e94560; }
+        .account-tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        /* Account colors */
+        .tag-竞核 { background: #e9456033; color: #e94560; }
+        .tag-游戏葡萄 { background: #9b59b633; color: #9b59b6; }
+        .tag-游戏新知 { background: #2ecc7133; color: #2ecc71; }
+        .tag-游戏那些事儿 { background: #3498db33; color: #3498db; }
+        .tag-gamelook { background: #f39c1233; color: #f39c12; }
+
+        /* Metrics */
+        .metric-cell { text-align: right; white-space: nowrap; }
+        .metric-cell .num {
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+        .metric-label {
+            font-size: 10px;
+            color: #666;
+            display: block;
+        }
+
+        /* Heat Score Bar */
+
+        /* Time */
+        .time-cell { font-size: 12px; color: #888; white-space: nowrap; }
+
+        /* Publish Time */
+        .pub-time-cell { font-size: 12px; color: #888; white-space: nowrap; }
+
+        /* ===== Empty State ===== */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #666;
+        }
+        .empty-state .icon { font-size: 48px; margin-bottom: 20px; }
+        .empty-state p { font-size: 16px; margin-bottom: 10px; }
+        .empty-state .sub { font-size: 13px; color: #555; }
+
+        /* ===== Footer ===== */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #555;
+            font-size: 12px;
+            border-top: 1px solid #1e1e3a;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 900px) {
+            .header { padding: 15px; }
+            .header h1 { font-size: 18px; }
+            .container { padding: 10px; }
+            .controls { padding: 10px 15px; }
+
+            .article-table { font-size: 12px; }
+            .article-table thead th { font-size: 10px; padding: 8px 6px; }
+            .article-table tbody td { padding: 10px 6px; }
+            .title-cell { max-width: 180px; }
+            .metric-cell { font-size: 11px; }
+        }
+
+        @media (max-width: 600px) {
+            .article-table { font-size: 11px; }
+            .article-table thead th { font-size: 9px; padding: 6px 4px; }
+            .article-table tbody td { padding: 8px 4px; }
+            .title-cell { max-width: 120px; }
+            .hide-mobile { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header class="header">
+    <h1>
+        <span class="fire">&#x1F525;</span>
+        游戏圈热点排行
+    </h1>
+    <div class="header-info">
+        <div class="status">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">加载中...</span>
+        </div>
+        <span>更新: <span id="lastUpdate">--</span></span>
+        <span>文章: <strong id="totalCount" style="color:#e94560;">0</strong></span>
+        <button class="btn-refresh" id="btnRefresh" onclick="triggerRefresh()">
+            <span id="refreshIcon">&#x21BB;</span>
+            刷新数据
+        </button>
+    </div>
+</header>
+
+<!-- ===== Controls ===== -->
+<div class="controls">
+    <div class="left">
+        <label for="sortSelect">排序:</label>
+        <select id="sortSelect" onchange="loadArticles()">
+            <option value="publish_time">发布时间</option>
+            <option value="read_count">阅读量</option>
+            <option value="comment_count">留言量</option>
+        </select>
+
+        <label for="accountFilter">公众号:</label>
+        <select id="accountFilter" onchange="loadArticles()">
+            <option value="all">全部</option>
+        </select>
+    </div>
+    <div class="stats">
+        每页显示 <strong id="perPageCount">50</strong> 条
+    </div>
+</div>
+
+<!-- ===== Main Content ===== -->
+<div class="container">
+    <div id="loadingState" class="empty-state">
+        <div class="icon">&#x1F525;</div>
+        <p>正在爬取最新数据...</p>
+        <p class="sub">首次运行需要爬取所有公众号文章，请耐心等待</p>
+    </div>
+
+    <div id="tableWrapper" style="display:none;">
+        <div style="overflow-x: auto;">
+            <table class="article-table" id="articleTable">
+                <thead>
+                    <tr>
+                        <th class="rank-cell">#</th>
+                        <th>文章标题</th>
+                        <th class="hide-mobile">公众号</th>
+                        <th onclick="sortBy('read_count')">阅读 <span class="sort-icon"></span></th>
+                        <th class="hide-mobile" onclick="sortBy('comment_count')">留言 <span class="sort-icon"></span></th>
+                        <th onclick="sortBy('publish_time')" class="sorted">
+                            发布时间 <span class="sort-icon">&#x25BC;</span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="articleBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    游戏圈热点排行系统 &middot; 数据来源: 微信公众号
+</div>
+
+<script>
+// ===== State =====
+let articles = [];
+let filteredArticles = [];
+let currentSort = "publish_time";
+let currentOrder = "desc";
+let isCrawling = false;
+let refreshInterval = null;
+
+// ===== Format Numbers =====
+function formatNum(n) {
+    if (!n) return "0";
+    n = parseInt(n);
+    if (n >= 10000) {
+        return (n / 10000).toFixed(n >= 100000 ? 0 : 1) + "w";
+    }
+    return n.toLocaleString();
+}
+
+function formatTime(t) {
+    if (!t) return "--";
+    // Try to normalize date format
+    if (t.includes("-") || t.includes("/")) {
+        const d = new Date(t);
+        if (!isNaN(d)) {
+            const month = (d.getMonth() + 1).toString().padStart(2, "0");
+            const day = d.getDate().toString().padStart(2, "0");
+            return month + "-" + day;
+        }
+        // already formatted
+        const parts = t.split(/[-\/]/);
+        if (parts.length >= 3) {
+            return parts[1] + "-" + parts[2];
+        }
+        if (parts.length === 2) {
+            return parts[0] + "-" + parts[1];
+        }
+    }
+    return t;
+}
+
+// ===== Account Tag Color =====
+function accountTagClass(name) {
+    return "tag-" + encodeURIComponent(name);
+}
+
+// ===== Render =====
+function renderTable() {
+    const tbody = document.getElementById("articleBody");
+
+    if (filteredArticles.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align:center;padding:40px;color:#666;">
+                    &#x1F50D; 暂无数据
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = filteredArticles.map((article, i) => {
+        const rank = i + 1;
+        const rankClass = rank <= 3 ? "rank-" + rank : "rank-default";
+
+        return `
+            <tr>
+                <td class="rank-cell">
+                    <span class="rank-badge ${rankClass}">${rank}</span>
+                </td>
+                <td class="title-cell">
+                    <a class="title-text" href="${article.url}" target="_blank" title="${article.title}">
+                        ${article.title}
+                    </a>
+                </td>
+                <td class="hide-mobile">
+                    <span class="account-tag ${accountTagClass(article.account)}">
+                        ${article.account}
+                    </span>
+                </td>
+                <td class="metric-cell"><span class="num">${formatNum(article.read_count)}</span></td>
+                <td class="metric-cell hide-mobile"><span class="num">${formatNum(article.comment_count)}</span></td>
+                <td class="pub-time-cell">${formatTime(article.publish_time)}</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+// ===== Load & Filter =====
+async function loadArticles() {
+    const sortBy = document.getElementById("sortSelect").value;
+    const account = document.getElementById("accountFilter").value;
+
+    try {
+        const resp = await fetch(`/api/articles?sort=${sortBy}&order=desc&per_page=200`);
+        const data = await resp.json();
+
+        articles = data.articles || [];
+        isCrawling = data.is_crawling;
+
+        // Filter by account
+        if (account && account !== "all") {
+            filteredArticles = articles.filter(a => a.account === account);
+        } else {
+            filteredArticles = articles;
+        }
+
+        // Update stats
+        document.getElementById("totalCount").textContent = data.total;
+        document.getElementById("lastUpdate").textContent = data.last_update || "--";
+
+        // Update account filter options
+        if (data.accounts) {
+            const select = document.getElementById("accountFilter");
+            const currentVal = select.value;
+            const accounts = data.accounts.sort();
+            select.innerHTML = `<option value="all">全部 (${data.total})</option>` +
+                accounts.map(a =>
+                    `<option value="${a}" ${a === currentVal ? "selected" : ""}>${a}</option>`
+                ).join("");
+        }
+
+        // Update status
+        updateStatus();
+
+        // Show/hide loading
+        document.getElementById("loadingState").style.display = "none";
+        document.getElementById("tableWrapper").style.display = "block";
+
+        // Render
+        renderTable();
+    } catch (e) {
+        console.error("加载失败:", e);
+        document.getElementById("totalCount").textContent = "--";
+    }
+}
+
+// ===== Status =====
+function updateStatus() {
+    const dot = document.getElementById("statusDot");
+    const text = document.getElementById("statusText");
+
+    if (isCrawling) {
+        dot.className = "status-dot crawling";
+        text.textContent = "正在抓取中...";
+        document.getElementById("btnRefresh").disabled = true;
+        document.getElementById("refreshIcon").className = "spin";
+    } else {
+        dot.className = "status-dot online";
+        text.textContent = "就绪";
+        document.getElementById("btnRefresh").disabled = false;
+        document.getElementById("refreshIcon").className = "";
+    }
+}
+
+// ===== Sort =====
+function sortBy(field) {
+    const select = document.getElementById("sortSelect");
+    select.value = field;
+    loadArticles();
+}
+
+// ===== Refresh =====
+async function triggerRefresh() {
+    try {
+        const resp = await fetch("/api/refresh", { method: "POST" });
+        const data = await resp.json();
+        if (data.success) {
+            isCrawling = true;
+            updateStatus();
+            // Start polling for completion
+            pollStatus();
+        } else {
+            alert(data.message);
+        }
+    } catch (e) {
+        console.error("刷新失败:", e);
+    }
+}
+
+async function pollStatus() {
+    // Poll every 5 seconds until crawling is done
+    const poll = setInterval(async () => {
+        try {
+            const resp = await fetch("/api/status");
+            const data = await resp.json();
+            isCrawling = data.is_crawling;
+            updateStatus();
+
+            if (!data.is_crawling) {
+                clearInterval(poll);
+                loadArticles();
+            }
+        } catch (e) {
+            clearInterval(poll);
+        }
+    }, 5000);
+}
+
+// ===== Auto Refresh =====
+function startAutoRefresh() {
+    // Refresh articles list every 10 seconds (lightweight polling)
+    loadArticles();
+    setInterval(loadArticles, 10000);
+
+    // Check crawler status every 30 seconds
+    setInterval(async () => {
+        try {
+            const resp = await fetch("/api/status");
+            const data = await resp.json();
+            if (data.is_crawling !== isCrawling) {
+                isCrawling = data.is_crawling;
+                updateStatus();
+                if (!isCrawling) loadArticles();
+            }
+        } catch (e) {}
+    }, 30000);
+}
+
+// ===== Init =====
+startAutoRefresh();
+</script>
+
+</body>
+</html>

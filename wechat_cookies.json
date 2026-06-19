@@ -1,0 +1,104 @@
+[
+    {
+        "name": "pgv_pvid",
+        "value": "2835637280",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "ptcz",
+        "value": "42c3304ffff2af0613ddfe8409dcbd83ebb0d87399f8e987fb25407247d59c4f",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "_qimei_q36",
+        "value": "",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "_qimei_h38",
+        "value": "bd4e3046d99b84d7938079860300000aa17909",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "RK",
+        "value": "ZPuIert/Oj",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "_qimei_i_3",
+        "value": "58b978d1920c028dc7c6af6608d727e4f0bca0a3470d0487e58a295a2e90243e68643f973989e2a3b787",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "_qimei_q32",
+        "value": "",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "wxuin",
+        "value": "74594084171019",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "mm_lang",
+        "value": "zh_CN",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "_qimei_uuid42",
+        "value": "1a60a0b1625100e2e062b16720bc5f8c979bfaa50c",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "yybsdk-webId",
+        "value": "27ebbb800000019eaf8da9864a7d8ab4",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "_qimei_fingerprint",
+        "value": "d5168e5ace28002160bd0573ea274a71",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "_qimei_i_2",
+        "value": "25c85bd3c43a",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "_qimei_i_1",
+        "value": "40c72dd0c15e05d8c193f864528d21e8f3baa3f811530385bd872e582593206c616366c4398eebdcdfa7f0e4",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "rewardsn",
+        "value": "",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "_clck",
+        "value": "1ynwwsl|1|g6z|0",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    },
+    {
+        "name": "_clsk",
+        "value": "1gc6958|1781690573420|2|1|mp.weixin.qq.com/weheat-agent/payload/record",
+        "domain": ".mp.weixin.qq.com",
+        "path": "/"
+    }
+]
